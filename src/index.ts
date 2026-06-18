@@ -34,6 +34,7 @@ import { registerCliTools } from './tools/cli.js';
 import { registerBundleTools } from './tools/bundle.js';
 import { registerDiagnoseTools } from './tools/diagnose.js';
 import { registerSupportTools } from './tools/support.js';
+import { registerPaymentsTools } from './tools/payments.js';
 
 function writeStream(stream: NodeJS.WriteStream, text: string): Promise<void> {
   return new Promise((resolve) => {
@@ -140,6 +141,9 @@ registerMigrateTools(server);
 registerStorageTools(server);
 registerBackupTools(server);
 registerWordPressMigrateTools(server);
+
+// Payments — Stripe Connect self-serve (connect, keys, products)
+registerPaymentsTools(server);
 
 // Runtime operations — exec into a pod, run one-off jobs
 registerExecRunTools(server);
