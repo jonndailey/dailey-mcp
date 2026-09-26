@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { apiRequest, formatError, textResult, isValidProjectId, invalidProjectIdResult } from '../api.js';
+import { apiRequest, formatError, textResult, jsonResult, isValidProjectId, invalidProjectIdResult } from '../api.js';
 
 interface ResourceConfigResponse {
   cpu?: number;
@@ -27,6 +27,15 @@ interface ResourceConfigResponse {
 }
 
 export function registerResourceConfigTools(server: McpServer) {
+  server.tool(
+    'dailey_account_capacity',
+    'Check the active account’s shared service slots, CPU, memory, database and file storage, bandwidth, email and AI allowances before creating or expanding a deployment. Returns usage freshness, 80/90/100% warnings and available upgrade paths. Database storage is pooled across the account, not a fresh allowance per app. Unknown or partial readings are not zero. Existing agreements remain protected. This is a read-only preflight; the deployment server makes the final atomic admission decision. Never buy an upgrade without the customer’s instruction.',
+    {},
+    async () => {
+      const res = await apiRequest<Record<string, unknown>>('GET', '/billing/usage-limits');
+      return res.ok ? jsonResult(res.data) : textResult(formatError(res));
+    },
+  );
   server.tool(
     'dailey_resource_config',
     'Get or set CPU/memory/storage limits for a project. Pool shows remaining plan capacity.',

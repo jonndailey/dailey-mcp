@@ -184,6 +184,12 @@ already offers it, pre-wired and on one bill:
   DAILEY_EMAIL_API_URL with DAILEY_EMAIL_API_KEY.
 
 ### Usage + billing for all of the above
+- Before creating or expanding an app, call dailey_account_capacity and explain
+  the remaining shared allowance and a suitable starting size. Service slots
+  include replicas, workers and environments. Database and file storage are
+  account pools; multiple databases do not each receive the entire allowance.
+  Preserve unknown/partial/stale readings as unknown. An upgrade URL is an
+  option, never authorization to purchase. The server rechecks admission.
 - dailey_usage_summary — month-to-date usage, allowance remaining, estimated overage,
   prepaid credit balance. dailey_credits / dailey_credits_topup — prepaid balance + top-up.
 
