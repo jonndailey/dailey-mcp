@@ -8,9 +8,12 @@ for (const failure of ['none', 'create', 'deploy'] as const) {
     t.mock.module('../src/api.js', { namedExports: {
       apiRequest: async (method: string, path: string, body: any) => {
         calls.push({ method, path, body });
-        if (path === '/projects') return failure === 'create'
+        if (path === '/projects') {
+          assert.equal(body.auto_deploy, false, 'creation must not start a competing build');
+          return failure === 'create'
           ? { ok: false, status: 402, data: { error: 'capacity_exceeded' } }
           : { ok: true, data: { id: PID, name: 'Studio', slug: 'studio' } };
+        }
         assert.equal(path, '/deploys', 'must use the account-authorized deploy endpoint');
         assert.deepEqual(body, { project_id: PID });
         return failure === 'deploy'

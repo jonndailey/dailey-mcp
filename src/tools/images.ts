@@ -50,6 +50,9 @@ export function registerImageTools(server: McpServer) {
         name: projectName,
         repo_url: image,
         branch: 'main',
+        // This tool starts its own build below. Project creation otherwise
+        // starts one too, racing the second build's capacity admission.
+        auto_deploy: false,
         needs_database: needsDatabase,
         database_type: databaseType,
       });
