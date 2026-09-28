@@ -59,9 +59,12 @@ export function registerImageTools(server: McpServer) {
       const project = createRes.data;
 
       // Trigger deploy
-      const deployRes = await apiRequest<any>('POST', `/projects/${project.id}/deploy`);
+      const deployRes = await apiRequest<any>('POST', '/deploys', { project_id: project.id });
+      if (!deployRes.ok) {
+        return textResult(`Project created: ${project.name} (${project.id}). Deployment did not start.\n\n${formatError(deployRes)}\n\nAfter resolving the issue, use dailey_deploy with project_id=${project.id} to retry this project.`);
+      }
 
-      let result = `Deployed ${image} → https://${project.slug}.dailey.cloud\n\n`;
+      let result = `Deployment started for ${image} → https://${project.slug}.dailey.cloud\n\n`;
       result += `Project: ${project.name}\n`;
       result += `Slug: ${project.slug}\n`;
       result += `URL: https://${project.slug}.dailey.cloud\n`;
@@ -100,7 +103,7 @@ export function registerImageTools(server: McpServer) {
       image: z.string().describe('Docker image to analyze (e.g., wordpress:6-apache)'),
     },
     async ({ image }) => {
-      const res = await apiRequest<any>('POST', '/deploy/analyze', { repo_url: image });
+      const res = await apiRequest<any>('POST', '/projects/analyze', { repo_url: image });
       if (!res.ok) return textResult(formatError(res));
 
       const data = res.data;
