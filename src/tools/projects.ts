@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { apiRequest, formatError, textResult, isValidProjectId, invalidProjectIdResult } from '../api.js';
+import { DASHBOARD_ORIGIN } from '../endpoints.js';
 
 interface Project {
   id: string;
@@ -27,7 +28,7 @@ export function registerProjectTools(server: McpServer) {
       const projects = res.data.projects;
       if (!projects || projects.length === 0) {
         return textResult(
-          `No projects found.\n\nNew to Dailey OS? Open your dashboard at https://os.dailey.cloud — it walks you through connecting your machine (CLI, GitHub, MCP) and creating your first app.`,
+          `No projects found.\n\nNew to Dailey OS? Open your dashboard at ${DASHBOARD_ORIGIN} — it walks you through connecting your machine (CLI, GitHub, MCP) and creating your first app.`,
         );
       }
 

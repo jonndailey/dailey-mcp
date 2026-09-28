@@ -4,13 +4,12 @@ import { pathToFileURL } from 'node:url';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { buildServer } from './server.js';
 import { requestContext } from './context.js';
+import { RESOURCE_ORIGIN as RESOURCE, AUTH_ORIGIN as AUTH_SERVER, DASHBOARD_ORIGIN } from './endpoints.js';
 
 const PORT = Number(process.env.PORT || 8080);
 const BODY_LIMIT = 1024 * 1024; // 1 MiB
 const PER_TOKEN_LIMIT = 60;     // req/min
 const GLOBAL_LIMIT = 600;       // req/min
-const RESOURCE = 'https://mcp.dailey.cloud';
-const AUTH_SERVER = 'https://core.dailey.cloud';
 
 // In-flight cap: each request retains a ~1.2MB McpServer until close; 50 × ~1.2MB bounds worst-case heap under slow tool calls (512Mi pod). Security-review dissent 2026-08-09.
 export const MAX_INFLIGHT = 50;
@@ -70,7 +69,7 @@ const LANDING = `<!doctype html><title>Dailey OS MCP</title>
 <h1>Dailey OS remote MCP endpoint</h1>
 <p>Point your MCP client at <code>${RESOURCE}/mcp</code> with header
 <code>Authorization: Bearer &lt;your DOS API token&gt;</code> (copy the token from the
-<a href="https://os.dailey.cloud">dashboard</a>). Docs: <a href="https://docs.dailey.cloud">docs.dailey.cloud</a>.</p>`;
+<a href="${DASHBOARD_ORIGIN}">dashboard</a>). Docs: <a href="https://docs.dailey.cloud">docs.dailey.cloud</a>.</p>`;
 
 export function createHttpServer(): http.Server {
   const server = http.createServer(async (req, res) => {
@@ -96,7 +95,7 @@ export function createHttpServer(): http.Server {
       const auth = req.headers.authorization || '';
       const m = /^Bearer\s+(\S+)$/i.exec(auth);
       if (!m) {
-        rpcError(res, 401, -32001, 'Missing bearer token. Get a DOS API token from https://os.dailey.cloud and send Authorization: Bearer <token>.',
+        rpcError(res, 401, -32001, `Missing bearer token. Get a DOS API token from ${DASHBOARD_ORIGIN} and send Authorization: Bearer <token>.`,
           { 'WWW-Authenticate': `Bearer resource_metadata="${RESOURCE}/.well-known/oauth-protected-resource"` });
         return;
       }

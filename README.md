@@ -83,6 +83,28 @@ Highlights:
 
 ## Development
 
+### Hosted staging server
+
+The staging dashboard uses `https://os-stg.dailey.cloud/mcp`, with the separate
+client name `dailey-os-staging`. Its API keys belong to staging and must not be
+sent to the production MCP endpoint.
+
+The HTTP deployment accepts these operator-supplied settings:
+
+- `DAILEY_API_URL`: the customer API base, including `/api`.
+- `MCP_PUBLIC_ORIGIN`: the public HTTPS origin serving `/mcp` and discovery metadata.
+- `MCP_AUTH_ORIGIN`: the matching Core HTTPS origin used in discovery metadata.
+- `MCP_DASHBOARD_ORIGIN`: the matching dashboard HTTPS origin used in help links.
+
+The three origins default to production. They reject credentials, non-HTTPS
+schemes, paths and queries. Never derive them from request headers. The hosted
+server uses each request's bearer credential; do not configure a shared customer
+token or password on the deployment. Entitlement and revoked-key checks remain
+in the customer API on every tool call.
+
+For a local staging client, set `DAILEY_API_URL=https://os-stg.dailey.cloud/api`
+alongside a staging `DAILEY_API_TOKEN` and use the separate staging client name.
+
 ```bash
 git clone git@github.com:jonndailey/dailey-mcp.git
 cd dailey-mcp
