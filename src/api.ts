@@ -138,7 +138,10 @@ export async function apiRequest<T = unknown>(
     const acct = getActiveAccount();
     if (acct) headers['X-Dailey-Account'] = acct;
     const options: RequestInit = { method, headers };
-    if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+    // DELETE carries a body too: DELETE /projects/:id/domains reads the hostname
+    // from it. Dropping it made `dailey_domains remove` always fail with
+    // "hostname is required" (2026-12-01).
+    if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE')) {
       options.body = JSON.stringify(body);
     }
     return fetch(url, options);

@@ -88,7 +88,9 @@ export function registerDomainTools(server: McpServer) {
 
       if (action === 'remove') {
         if (!domain) return textResult('Error: domain is required for remove action.');
-        const res = await apiRequest('DELETE', `/projects/${project_id}/domains`, { hostname: domain });
+        // Hostname in both the query string and the body, so the request works
+        // even where a proxy or older server ignores DELETE bodies.
+        const res = await apiRequest('DELETE', `/projects/${project_id}/domains?hostname=${encodeURIComponent(domain)}`, { hostname: domain });
         if (!res.ok) return textResult(formatError(res));
         return textResult(`Domain ${domain} removed.`);
       }
