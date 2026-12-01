@@ -32,7 +32,7 @@ export const emailSchema = z.union([
   z.object({ from_app: z.string(), from_name: z.string().optional() }).strict(),
   z.object({ to: z.union([z.string(), z.array(z.string()).min(1).max(50)]), subject: z.string(),
     text: z.string().optional(), html: z.string().optional(), from_name: z.string().optional(),
-    vars: z.record(z.string()).optional() }).strict(),
+    vars: z.record(z.string(), z.string()).optional() }).strict(),
 ]);
 export const taskSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('backup-check'), max_age_hours: z.number().int().min(24).max(168).optional() }).strict(),
