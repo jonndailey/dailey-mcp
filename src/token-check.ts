@@ -73,8 +73,12 @@ export function createTokenChecker(opts: TokenCheckerOptions = {}): TokenChecker
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
-          // Same tags as apiRequest(): this is MCP traffic for this customer.
-          'X-Dailey-Source': 'mcp',
+          // Deliberately NO `X-Dailey-Source: mcp` here. The customer-api stamps
+          // customers.mcp_last_used_at on every request carrying that header, and
+          // this is only the hosted bearer gate (initialize / tools/list /
+          // reconnects), not a tool call. Tagging it made "Last used" move without
+          // a recorded call. Real tools/call requests still go through apiRequest(),
+          // which keeps the source, version, tool and transport headers.
           'X-Dailey-Client-Version': OWN_VERSION,
         },
         signal: AbortSignal.timeout(timeoutMs),
