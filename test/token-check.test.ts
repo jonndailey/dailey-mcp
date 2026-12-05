@@ -5,7 +5,7 @@ import { createTokenChecker, hashToken, TOKEN_CACHE_TTL_MS } from '../src/token-
 
 // Fake customer-api. GET /api/customers/me answers by token so every verdict
 // path of the hosted bearer gate (security review 2026-10-15, H3) runs offline.
-const hits: Array<{ method: string; url: string; auth: string }> = [];
+const hits: Array<{ method: string; url: string; auth: string; source: string | undefined }> = [];
 let capi: http.Server;
 let apiUrl: string;
 
@@ -17,7 +17,7 @@ function reply(res: http.ServerResponse, status: number, body: string, type = 'a
 before(async () => {
   capi = http.createServer((req, res) => {
     const auth = req.headers.authorization || '';
-    hits.push({ method: req.method || '', url: req.url || '', auth });
+    hits.push({ method: req.method || '', url: req.url || '', auth, source: req.headers['x-dailey-source'] as string | undefined });
     const tok = auth.replace(/^Bearer /, '');
     if (req.url !== '/api/customers/me') return reply(res, 404, '{"error":"not found"}');
     if (tok.startsWith('good')) return reply(res, 200, JSON.stringify({ id: 'cust_1', email: 'a@example.com' }));
@@ -120,4 +120,11 @@ test('the cache is size-bounded', async () => {
   const c = createTokenChecker({ apiUrl, maxEntries: 2 });
   for (const t of ['good-m1', 'good-m2', 'good-m3', 'good-m4']) assert.equal(await c.check(t), 'valid');
   assert.ok(c.size() <= 2, `cache grew to ${c.size()}`);
+});
+
+test('the bearer check never sends X-Dailey-Source, so a hosted reconnect cannot bump mcp_last_used_at', async () => {
+  const c = createTokenChecker({ apiUrl });
+  assert.equal(await c.check('good-nosource'), 'valid');
+  const h = hits.find((x) => x.auth === 'Bearer good-nosource')!;
+  assert.equal(h.source, undefined);
 });
