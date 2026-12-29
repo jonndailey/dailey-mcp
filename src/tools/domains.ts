@@ -14,7 +14,6 @@ interface Domain {
 
 interface DnsCheckResponse {
   domain: string;
-  expected_cname: string;
   expected_a_records: string[];
   actual_cname: string[];
   actual_a_records: string[];
@@ -107,7 +106,6 @@ export function registerDomainTools(server: McpServer) {
         const lines = [
           `DNS check for ${d.domain}`,
           '─'.repeat(50),
-          `Expected CNAME:   ${d.expected_cname}`,
           `Expected A:       ${d.expected_a_records?.join(', ') || '-'}`,
           `Actual CNAME:     ${d.actual_cname?.join(', ') || '(none)'}`,
           `Actual A:         ${d.actual_a_records?.join(', ') || '(none)'}`,
