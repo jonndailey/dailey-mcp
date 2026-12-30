@@ -26,7 +26,7 @@ export function registerBundleTools(server: McpServer) {
       repo_url: z.string().describe('GitHub repo URL (https://github.com/owner/repo) or Docker image (e.g., nginx:alpine).'),
       branch: z.string().optional().describe('Git branch to deploy. Defaults to main. Ignored for Docker images.'),
       env_vars: z
-        .record(z.string())
+        .record(z.string(), z.string())
         .optional()
         .describe('Environment variables as a flat object, e.g. { DATABASE_URL: "postgresql://...", REDIS_URL: "..." }.'),
       database: z

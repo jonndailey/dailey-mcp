@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { schedulesToolsEnabled, SCHEDULES_GUIDE } from './schedules-format.js';
 import { apiRequest, formatError, textResult, isValidProjectId, invalidProjectIdResult } from '../api.js';
 
 interface PlatformCapability {
@@ -150,7 +151,7 @@ To check build status: use dailey_deploy_status or dailey_build_logs.
 ## Storage (object storage)
 
 - Each project has an R2 bucket prefix scoped to its project ID
-- Credentials are auto-injected as S3_* env vars (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL, AWS_REGION, S3_BUCKET)
+- Credentials are auto-injected as S3_* env vars (S3_ENDPOINT, S3_REGION, S3_BUCKET_NAME, S3_KEY_PREFIX, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_SESSION_TOKEN when one is issued). Always pass the session token and keep every key under S3_KEY_PREFIX.
 - Use any S3-compatible SDK — no Dailey-specific client needed
 - For presigned URLs: use dailey_storage_presign_upload / dailey_storage_presign_download
 
@@ -163,7 +164,7 @@ already offers it, pre-wired and on one bill:
 ### Dailey AI (hosted LLM inference)
 - OpenAI-compatible chat-completions gateway; tiers dailey-fast / dailey-pro / dailey-mini.
 - Check per-project state + get the integration snippet: dailey_ai_info.
-- Enable: dailey_ai_enable → injects DAILEY_AI_BASE_URL / DAILEY_AI_API_KEY / DAILEY_AI_MODEL
+- Enable: dailey_ai_enable → injects DAILEY_AI_BASE_URL / DAILEY_AI_KEY / DAILEY_AI_MODEL
   on the NEXT deploy. The app then calls it like any OpenAI-compatible API.
 - Use this for features like "summarize", "extract tasks from text/images", chatbots.
 
@@ -188,9 +189,11 @@ already offers it, pre-wired and on one bill:
 - This is THE way to do text-to-speech on Dailey Cloud (not a Compute workload).
 
 ### Dailey Email (transactional email)
-- Sends from <slug>@send.dailey.cloud, zero DNS setup, $10/mo incl. 10k emails.
+- Sends from <slug>@send.dailey.cloud, zero DNS setup. Sends are shared across the whole account:
+  Studio includes 5,000 a month, Managed 20,000, Free none (add a pack). Older plans pay $10/mo
+  once per account for 10,000 a month, NOT per project.
   Tools: dailey_email_status / dailey_email_enable. App POSTs to the injected
-  DAILEY_EMAIL_API_URL with DAILEY_EMAIL_API_KEY.
+  DAILEY_EMAIL_API_URL with DAILEY_EMAIL_API_KEY.${schedulesToolsEnabled() ? SCHEDULES_GUIDE : ''}
 
 ### Usage + billing for all of the above
 - dailey_usage_summary — month-to-date usage, allowance remaining, estimated overage,

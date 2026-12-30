@@ -55,7 +55,7 @@ export function registerEnvTools(server: McpServer) {
       action: z.enum(['list', 'set', 'set_many', 'delete']).describe('Action: list, set (single), set_many (bulk), or delete'),
       key: z.string().optional().describe('Environment variable key (required for set/delete)'),
       value: z.string().optional().describe('Environment variable value (required for set)'),
-      env_vars: z.record(z.string()).optional().describe('Flat object of env vars for set_many, e.g. { FOO: "bar", BAZ: "qux" }'),
+      env_vars: z.record(z.string(), z.string()).optional().describe('Flat object of env vars for set_many, e.g. { FOO: "bar", BAZ: "qux" }'),
     },
     async ({ project_id, action, key, value, env_vars }) => {
       if (!isValidProjectId(project_id)) return invalidProjectIdResult(project_id);
