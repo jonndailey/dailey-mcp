@@ -69,9 +69,11 @@ export function registerEmailTools(server: McpServer) {
     { project_id: z.string().describe('The project ID') },
     async ({ project_id }) => {
       if (!isValidProjectId(project_id)) return invalidProjectIdResult(project_id);
-      const res = await apiRequest<{ ok: boolean; email_enabled: boolean; account_email_active?: boolean; other_email_apps?: number | null }>('DELETE', `/projects/${project_id}/email/enable`);
+      const res = await apiRequest<{ ok: boolean; email_enabled: boolean; account_email_active?: boolean; other_email_apps?: number | null; billing_removal_failed?: boolean }>('DELETE', `/projects/${project_id}/email/enable`);
       if (!res.ok) return textResult(formatError(res));
-      const billing = res.data.account_email_active === true
+      const billing = res.data.billing_removal_failed
+        ? ' The $10/mo email charge could not be confirmed as ended. Run this again, or contact Dailey support.'
+        : res.data.account_email_active === true
         ? ' Email stays on for the other projects on this account, so any $10/mo email charge continues.'
         : res.data.account_email_active === false
           ? ' No other project uses email, so any $10/mo email charge was ended.'
