@@ -65,19 +65,15 @@ export function registerEmailTools(server: McpServer) {
 
   server.tool(
     'dailey_email_disable',
-    'Disable Dailey Email for one project. Other projects on the account keep sending. On older plans the $10/mo covers the whole account and ends only when the last project using email is disabled. Also revokes the email key, and removes the DAILEY_EMAIL_* env vars. Billing-owner-only (a manager acting-as a managed account is denied).',
+    'Disable Dailey Email for one project. Other projects on the account keep sending. This never cancels Dailey Email itself: a paid email add-on belongs to the account and keeps renewing until the customer cancels it in the dashboard under Billing, Usage & limits. Also revokes the email key, and removes the DAILEY_EMAIL_* env vars. Billing-owner-only (a manager acting-as a managed account is denied).',
     { project_id: z.string().describe('The project ID') },
     async ({ project_id }) => {
       if (!isValidProjectId(project_id)) return invalidProjectIdResult(project_id);
-      const res = await apiRequest<{ ok: boolean; email_enabled: boolean; account_email_active?: boolean; other_email_apps?: number | null; billing_removal_failed?: boolean }>('DELETE', `/projects/${project_id}/email/enable`);
+      const res = await apiRequest<{ ok: boolean; email_enabled: boolean; account_email_active?: boolean | null; other_email_apps?: number | null }>('DELETE', `/projects/${project_id}/email/enable`);
       if (!res.ok) return textResult(formatError(res));
-      const billing = res.data.billing_removal_failed
-        ? ' The $10/mo email charge could not be confirmed as ended. Run this again, or contact Dailey support.'
-        : res.data.account_email_active === true
-        ? ' Email stays on for the other projects on this account, so any $10/mo email charge continues.'
-        : res.data.account_email_active === false
-          ? ' No other project uses email, so any $10/mo email charge was ended.'
-          : '';
+      const billing = res.data.account_email_active
+        ? ' Dailey Email stays on the account. To stop paying for it, cancel it in the dashboard under Billing, Usage & limits.'
+        : '';
       return textResult(`Dailey Email disabled for this project. Its DAILEY_EMAIL_* env vars were removed.${billing}`);
     },
   );
