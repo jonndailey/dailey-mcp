@@ -180,7 +180,9 @@ already offers it, pre-wired and on one bill:
 - Metered text-to-speech and speech-to-text, drawn from the prepaid credit balance.
 
 ### Dailey Email (transactional email)
-- Sends from <slug>@send.dailey.cloud, zero DNS setup, $10/mo incl. 10k emails.
+- Sends from <slug>@send.dailey.cloud, zero DNS setup. Sends are shared across the whole account:
+  Studio includes 5,000 a month, Managed 20,000, Free none (add a pack). Older plans pay $10/mo
+  once per account for 10,000 a month, NOT per project.
   Tools: dailey_email_status / dailey_email_enable. App POSTs to the injected
   DAILEY_EMAIL_API_URL with DAILEY_EMAIL_API_KEY.${schedulesToolsEnabled() ? SCHEDULES_GUIDE : ''}
 
